@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🇰🇷 Prática de Coreano</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+      min-height: 100vh;
+      padding: 20px;
+      color: #1a1a2e;
+    }
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+      padding-top: 10px;
+    }
+    .header h1 {
+      font-size: 32px;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    .header p {
+      color: #6b7280;
+      font-size: 16px;
+    }
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      margin-bottom: 24px;
+    }
+    .stat-box {
+      text-align: center;
+      background: white;
+      padding: 14px 28px;
+      border-radius: 14px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    }
+    .stat-box .number {
+      font-size: 26px;
+      font-weight: 700;
+      color: #667eea;
+    }
+    .stat-box .label {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-top: 2px;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+      border: 1px solid #f0f0f5;
+    }
+    .section-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #6b7280;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .category-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+      flex-wrap: wrap;
+    }
+    .category-tabs::-webkit-scrollbar { display: none; }
+    .category-tab {
+      padding: 10px 18px;
+      border-radius: 24px;
+      border: 2px solid #e5e7eb;
+      background: white;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+      user-select: none;
+      position: relative;
+    }
+    .category-tab.active {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+    .category-tab:hover:not(.active) {
+      border-color: #667eea;
+      color: #667eea;
+    }
+    .category-tab .check {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid currentColor;
+      border-radius: 4px;
+      margin-right: 6px;
+      vertical-align: middle;
+      position: relative;
+      top: -1px;
+      transition: all 0.2s;
+    }
+    .category-tab.active .check {
+      background: white;
+      border-color: white;
+    }
+    .category-tab.active .check::after {
+      content: "✓";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #667eea;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 50px 20px;
+      color: #9ca3af;
+    }
+    .empty-state .emoji {
+      font-size: 56px;
+      margin-bottom: 14px;
+    }
+    .empty-state div {
+      font-size: 15px;
+    }
+    .word-box {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin: 24px 0;
+      flex-wrap: wrap;
+    }
+    .word-chip {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 18px 32px;
+      border-radius: 16px;
+      font-size: 24px;
+      font-weight: 700;
+      min-width: 140px;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+      font-family: 'Noto Sans KR', sans-serif;
+      animation: popIn 0.4s ease-out;
+    }
+    .word-chip:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+    .word-chip .romanization {
+      font-size: 13px;
+      font-weight: 400;
+      opacity: 0.9;
+      margin-top: 6px;
+      font-family: 'Inter', sans-serif;
+    }
+    .word-chip .meaning {
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0.85;
+      margin-top: 4px;
+      font-family: 'Inter', sans-serif;
+    }
+    .word-chip .tag {
+      font-size: 10px;
+      background: rgba(255,255,255,0.2);
+      padding: 2px 8px;
+      border-radius: 8px;
+      margin-top: 6px;
+      display: inline-block;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: white;
+      border: none;
+      padding: 16px 40px;
+      border-radius: 14px;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(245, 87, 108, 0.3);
+      transition: all 0.2s;
+      width: 100%;
+      font-family: 'Inter', sans-serif;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(245, 87, 108, 0.4);
+    }
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+    .btn-primary:disabled {
+      background: #d1d5db;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+    .input-area {
+      margin-top: 24px;
+    }
+    .input-area label {
+      display: block;
+      font-size: 15px;
+      color: #4b5563;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .input-area textarea {
+      width: 100%;
+      padding: 16px 18px;
+      border: 2px solid #e5e7eb;
+      border-radius: 14px;
+      font-size: 17px;
+      resize: vertical;
+      min-height: 90px;
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      transition: border-color 0.2s;
+    }
+    .input-area textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    .hint-text {
+      font-size: 13px;
+      color: #9ca3af;
+      margin-top: 8px;
+    }
+    .btn-save {
+      background: #10b981;
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+    .btn-save:hover {
+      background: #059669;
+    }
+    .success-msg {
+      color: #10b981;
+      font-size: 14px;
+      margin-top: 10px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .success-msg.show {
+      opacity: 1;
+    }
+    .saved-phrases {
+      margin-top: 28px;
+    }
+    .saved-phrases h3 {
+      font-size: 17px;
+      color: #1a1a2e;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .phrase-item {
+      background: #f8f9ff;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 10px;
+      border-left: 4px solid #667eea;
+      font-size: 15px;
+      color: #374151;
+      transition: transform 0.15s;
+    }
+    .phrase-item:hover {
+      transform: translateX(4px);
+    }
+    .phrase-item .phrase-ko {
+      font-weight: 600;
+      color: #1a1a2e;
+      font-size: 17px;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    .phrase-item .phrase-words {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-top: 5px;
+    }
+    .footer {
+      text-align: center;
+      padding: 20px;
+      color: #9ca3af;
+      font-size: 13px;
+    }
+    .selected-info {
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 12px;
+      min-height: 20px;
+    }
+    @media (max-width: 480px) {
+      .word-chip { min-width: 120px; padding: 14px 20px; font-size: 20px; }
+      .header h1 { font-size: 26px; }
+      .stats { gap: 16px; }
+      .stat-box { padding: 12px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🇰🇷 Prática de Coreano</h1>
+      <p>Escolha uma ou mais categorias e crie frases!</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat-box">
+        <div class="number" id="totalWords">0</div>
+        <div class="label">Palavras</div>
+      </div>
+      <div class="stat-box">
+        <div class="number" id="totalPhrases">0</div>
+        <div class="label">Frases criadas</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">📂 Selecione as categorias desejadas:</div>
+      <div class="category-tabs" id="categoryTabs"></div>
+      <div class="selected-info" id="selectedInfo"></div>
+
+      <div class="empty-state" id="emptyState">
+        <div class="emoji">🎲</div>
+        <div>Marque as categorias acima e clique em "Gerar Duas Palavras"!</div>
+      </div>
+
+      <div class="word-box" id="wordBox" style="display: none;"></div>
+
+      <button class="btn-primary" id="generateBtn" onclick="generateWords()">
+        🎲 Gerar Duas Palavras
+      </button>
+
+      <div class="input-area" id="inputArea" style="display: none;">
+        <label>✍️ Escreva sua frase usando as palavras acima:</label>
+        <textarea id="phraseInput" placeholder="Digite sua frase em coreano aqui... (ex: 저는 학교에 갑니다)"></textarea>
+        <div class="hint-text">Dica: Tente usar as duas palavras em uma frase completa em coreano.</div>
+        <button class="btn-save" onclick="savePhrase()">💾 Salvar Frase</button>
+        <div class="success-msg" id="successMsg">✅ Frase salva com sucesso!</div>
+      </div>
+    </div>
+
+    <div class="saved-phrases" id="savedPhrasesSection" style="display: none;">
+      <h3>📚 Suas Frases Salvas</h3>
+      <div id="phrasesList"></div>
+    </div>
+
+    <div class="footer">
+      Feito com ❤️ para estudantes de coreano · As frases ficam apenas no seu navegador
+    </div>
+  </div>
+
+  <script>
+    const wordDatabase = {"Pessoas": [{"ko": "나", "rom": "na", "pt": "eu"}, {"ko": "너", "rom": "neo", "pt": "você"}, {"ko": "친구", "rom": "chingu", "pt": "amigo/a"}, {"ko": "선생님", "rom": "seonsaengnim", "pt": "professor(a)"}, {"ko": "학생", "rom": "haksaeng", "pt": "estudante"}, {"ko": "아이", "rom": "ai", "pt": "criança"}, {"ko": "어머니", "rom": "eomeoni", "pt": "mãe (formal)"}, {"ko": "아버지", "rom": "abeoji", "pt": "pai (formal)"}, {"ko": "여자", "rom": "yeoja", "pt": "mulher"}, {"ko": "남자", "rom": "namja", "pt": "homem"}, {"ko": "사람", "rom": "saram", "pt": "pessoa"}, {"ko": "의사", "rom": "uisa", "pt": "médico(a)"}, {"ko": "가족", "rom": "gajok", "pt": "família"}, {"ko": "엄마", "rom": "eomma", "pt": "mãe (informal)"}, {"ko": "아빠", "rom": "appa", "pt": "pai (informal)"}, {"ko": "형", "rom": "hyeong", "pt": "irmão mais velho (homem→homem)"}, {"ko": "오빠", "rom": "oppa", "pt": "irmão mais velho / namorado (mulher→homem)"}, {"ko": "누나", "rom": "nuna", "pt": "irmã mais velha (homem→mulher)"}, {"ko": "언니", "rom": "eonni", "pt": "irmã mais velha (mulher→mulher)"}, {"ko": "동생", "rom": "dongsaeng", "pt": "irmão/irmã mais novo(a)"}, {"ko": "아들", "rom": "adeul", "pt": "filho"}, {"ko": "딸", "rom": "ttal", "pt": "filha"}, {"ko": "할머니", "rom": "halmeoni", "pt": "avó"}, {"ko": "할아버지", "rom": "harabeoji", "pt": "avô"}, {"ko": "아내", "rom": "anae", "pt": "esposa"}, {"ko": "남편", "rom": "nampyeon", "pt": "marido"}, {"ko": "아기", "rom": "agi", "pt": "bebê"}, {"ko": "어른", "rom": "eoreun", "pt": "adulto"}, {"ko": "경찰", "rom": "gyeongchal", "pt": "policial"}, {"ko": "회사원", "rom": "hoesawon", "pt": "funcionário de empresa"}, {"ko": "손님", "rom": "sonnim", "pt": "cliente / convidado"}, {"ko": "외국인", "rom": "oegukin", "pt": "estrangeiro"}], "Lugares": [{"ko": "집", "rom": "jip", "pt": "casa"}, {"ko": "학교", "rom": "hakgyo", "pt": "escola"}, {"ko": "병원", "rom": "byeongwon", "pt": "hospital"}, {"ko": "공원", "rom": "gongwon", "pt": "parque"}, {"ko": "도서관", "rom": "doseogwan", "pt": "biblioteca"}, {"ko": "식당", "rom": "sikdang", "pt": "restaurante"}, {"ko": "영화관", "rom": "yeonghwagwan", "pt": "cinema"}, {"ko": "마트", "rom": "mateu", "pt": "supermercado"}, {"ko": "커피숍", "rom": "keopisyop", "pt": "cafeteria"}, {"ko": "호텔", "rom": "hotel", "pt": "hotel"}, {"ko": "공항", "rom": "gonghang", "pt": "aeroporto"}, {"ko": "화장실", "rom": "hwajangsil", "pt": "banheiro"}, {"ko": "방", "rom": "bang", "pt": "quarto"}, {"ko": "교실", "rom": "gyosil", "pt": "sala de aula"}, {"ko": "회사", "rom": "hoesa", "pt": "empresa / escritório"}, {"ko": "약국", "rom": "yakguk", "pt": "farmácia"}, {"ko": "은행", "rom": "eunhaeng", "pt": "banco"}, {"ko": "우체국", "rom": "ucheguk", "pt": "correios"}, {"ko": "카페", "rom": "kape", "pt": "cafeteria"}, {"ko": "시장", "rom": "sijang", "pt": "mercado (tradicional)"}, {"ko": "편의점", "rom": "pyeonijeom", "pt": "loja de conveniência"}, {"ko": "역", "rom": "yeok", "pt": "estação (metrô/trem)"}, {"ko": "박물관", "rom": "pangmulgwan", "pt": "museu"}, {"ko": "거리", "rom": "geori", "pt": "rua / avenida"}, {"ko": "바다", "rom": "bada", "pt": "mar / praia"}, {"ko": "산", "rom": "san", "pt": "montanha"}, {"ko": "나라", "rom": "nara", "pt": "país"}, {"ko": "도시", "rom": "dosi", "pt": "cidade"}, {"ko": "건물", "rom": "geonmul", "pt": "prédio / edifício"}, {"ko": "주차장", "rom": "juchajang", "pt": "estacionamento"}, {"ko": "교차로", "rom": "gyocharo", "pt": "cruzamento"}], "Verbos": [{"ko": "가다", "rom": "gada", "pt": "ir"}, {"ko": "오다", "rom": "oda", "pt": "vir"}, {"ko": "먹다", "rom": "meokda", "pt": "comer"}, {"ko": "마시다", "rom": "masida", "pt": "beber"}, {"ko": "보다", "rom": "boda", "pt": "ver / assistir"}, {"ko": "자다", "rom": "jada", "pt": "dormir"}, {"ko": "쓰다", "rom": "sseuda", "pt": "escrever"}, {"ko": "일어나다", "rom": "ireonada", "pt": "acordar"}, {"ko": "공부하다", "rom": "gongbuhada", "pt": "estudar"}, {"ko": "운동하다", "rom": "undonghada", "pt": "exercitar"}, {"ko": "사랑하다", "rom": "saranghada", "pt": "amar"}, {"ko": "읽다", "rom": "ilgda", "pt": "ler"}, {"ko": "하다", "rom": "hada", "pt": "fazer"}, {"ko": "듣다", "rom": "deutda", "pt": "ouvir / escutar"}, {"ko": "말하다", "rom": "malhada", "pt": "falar"}, {"ko": "배우다", "rom": "baeuda", "pt": "aprender"}, {"ko": "가르치다", "rom": "gareuchida", "pt": "ensinar"}, {"ko": "일하다", "rom": "ilhada", "pt": "trabalhar"}, {"ko": "쉬다", "rom": "swida", "pt": "descansar"}, {"ko": "놀다", "rom": "nolda", "pt": "brincar / curtir"}, {"ko": "만나다", "rom": "mannada", "pt": "encontrar-se"}, {"ko": "사다", "rom": "sada", "pt": "comprar"}, {"ko": "팔다", "rom": "palda", "pt": "vender"}, {"ko": "주다", "rom": "juda", "pt": "dar"}, {"ko": "받다", "rom": "batda", "pt": "receber"}, {"ko": "살다", "rom": "salda", "pt": "morar / viver"}, {"ko": "알다", "rom": "alda", "pt": "saber"}, {"ko": "모르다", "rom": "moreuda", "pt": "não saber"}, {"ko": "생각하다", "rom": "saenggakhada", "pt": "pensar"}, {"ko": "좋아하다", "rom": "joahada", "pt": "gostar"}, {"ko": "싫어하다", "rom": "sireohada", "pt": "odiar / não gostar"}, {"ko": "기다리다", "rom": "gidarida", "pt": "esperar"}, {"ko": "시작하다", "rom": "sijakhada", "pt": "começar"}], "Objetos": [{"ko": "책", "rom": "chaek", "pt": "livro"}, {"ko": "컴퓨터", "rom": "keompyuteo", "pt": "computador"}, {"ko": "핸드폰", "rom": "haendeupon", "pt": "celular"}, {"ko": "가방", "rom": "gabang", "pt": "mochila / bolsa"}, {"ko": "우산", "rom": "usan", "pt": "guarda-chuva"}, {"ko": "시계", "rom": "sigye", "pt": "relógio"}, {"ko": "의자", "rom": "uija", "pt": "cadeira"}, {"ko": "책상", "rom": "chaeksang", "pt": "mesa"}, {"ko": "문", "rom": "mun", "pt": "porta"}, {"ko": "창문", "rom": "changmun", "pt": "janela"}, {"ko": "차", "rom": "cha", "pt": "carro"}, {"ko": "지갑", "rom": "jigap", "pt": "carteira"}, {"ko": "공책", "rom": "gongchaek", "pt": "caderno"}, {"ko": "연필", "rom": "yeonpil", "pt": "lápis"}, {"ko": "펜", "rom": "pen", "pt": "caneta"}, {"ko": "지우개", "rom": "jiugae", "pt": "borracha"}, {"ko": "가위", "rom": "gawi", "pt": "tesoura"}, {"ko": "안경", "rom": "angyeong", "pt": "óculos"}, {"ko": "전화번호", "rom": "jeonhwabeonho", "pt": "número de telefone"}, {"ko": "텔레비전", "rom": "tellebijeon", "pt": "televisão"}, {"ko": "침대", "rom": "chimdae", "pt": "cama"}, {"ko": "열쇠", "rom": "yeolsoe", "pt": "chave"}, {"ko": "거울", "rom": "geoul", "pt": "espelho"}, {"ko": "상자", "rom": "sangja", "pt": "caixa"}, {"ko": "사진", "rom": "sajin", "pt": "foto"}, {"ko": "꽃", "rom": "kkot", "pt": "flor"}, {"ko": "옷", "rom": "ot", "pt": "roupas"}, {"ko": "신발", "rom": "sinbal", "pt": "sapatos"}, {"ko": "모자", "rom": "moja", "pt": "chapéu / boné"}, {"ko": "컵", "rom": "keop", "pt": "copo / xícara"}, {"ko": "그릇", "rom": "geureut", "pt": "tigela / prato"}], "Adjetivos": [{"ko": "좋다", "rom": "jota", "pt": "bom"}, {"ko": "나쁘다", "rom": "nappeuda", "pt": "ruim"}, {"ko": "크다", "rom": "keuda", "pt": "grande"}, {"ko": "작다", "rom": "jakda", "pt": "pequeno"}, {"ko": "많다", "rom": "manta", "pt": "muito"}, {"ko": "적다", "rom": "jeokda", "pt": "pouco"}, {"ko": "예쁘다", "rom": "yeppeuda", "pt": "bonito"}, {"ko": "덥다", "rom": "deopda", "pt": "quente (clima)"}, {"ko": "춥다", "rom": "chupda", "pt": "frio (clima)"}, {"ko": "배고프다", "rom": "baegopeuda", "pt": "com fome"}, {"ko": "피곤하다", "rom": "pigonhada", "pt": "cansado"}, {"ko": "행복하다", "rom": "haengbokhada", "pt": "feliz"}, {"ko": "비싸다", "rom": "bissada", "pt": "caro"}, {"ko": "싸다", "rom": "ssada", "pt": "barato"}, {"ko": "맛있다", "rom": "masitda", "pt": "gostoso / delicioso"}, {"ko": "맛없다", "rom": "maseopda", "pt": "ruim (sabor)"}, {"ko": "멋지다", "rom": "meotjida", "pt": "estiloso / legal"}, {"ko": "뜨겁다", "rom": "tteugeopda", "pt": "quente (objeto/comida)"}, {"ko": "차갑다", "rom": "chagapda", "pt": "frio (objeto)"}, {"ko": "빠르다", "rom": "ppareuda", "pt": "rápido"}, {"ko": "느리다", "rom": "neurida", "pt": "lento"}, {"ko": "쉽다", "rom": "swipda", "pt": "fácil"}, {"ko": "어렵다", "rom": "eoryeopda", "pt": "difícil"}, {"ko": "재미있다", "rom": "jaemiitda", "pt": "divertido / interessante"}, {"ko": "재미없다", "rom": "jaemieopda", "pt": "chato / desinteressante"}, {"ko": "바쁘다", "rom": "bappeuda", "pt": "ocupado"}, {"ko": "아프다", "rom": "apeuda", "pt": "doente / doendo"}, {"ko": "깨끗하다", "rom": "kkakkeuthada", "pt": "limpo"}, {"ko": "더럽다", "rom": "deoreopda", "pt": "sujo"}, {"ko": "멀다", "rom": "meolda", "pt": "longe"}, {"ko": "가깝다", "rom": "gakkapda", "pt": "perto"}, {"ko": "조용하다", "rom": "joyonghada", "pt": "silencioso / calmo"}], "Comida": [{"ko": "밥", "rom": "bap", "pt": "arroz / refeição"}, {"ko": "김치", "rom": "gimchi", "pt": "kimchi"}, {"ko": "불고기", "rom": "bulgogi", "pt": "bulgogi"}, {"ko": "라면", "rom": "ramyeon", "pt": "miojo / lámen"}, {"ko": "빵", "rom": "ppang", "pt": "pão"}, {"ko": "커피", "rom": "keopi", "pt": "café"}, {"ko": "주스", "rom": "juseu", "pt": "suco"}, {"ko": "과자", "rom": "gwaja", "pt": "biscoito"}, {"ko": "아이스크림", "rom": "aiseukeurim", "pt": "sorvete"}, {"ko": "치킨", "rom": "chikin", "pt": "frango frito"}, {"ko": "떡볶이", "rom": "tteokbokki", "pt": "tteokbokki"}, {"ko": "물", "rom": "mul", "pt": "água"}, {"ko": "비빔밥", "rom": "bibimbap", "pt": "bibimbap"}, {"ko": "찌개", "rom": "jjigae", "pt": "ensopado coreano"}, {"ko": "국", "rom": "guk", "pt": "sopa"}, {"ko": "고기", "rom": "gogi", "pt": "carne"}, {"ko": "돼지고기", "rom": "dwaejigogi", "pt": "carne de porco"}, {"ko": "소고기", "rom": "sogogi", "pt": "carne bovina"}, {"ko": "닭고기", "rom": "dakgogi", "pt": "carne de frango"}, {"ko": "생선", "rom": "saengseon", "pt": "peixe"}, {"ko": "채소", "rom": "chaeso", "pt": "vegetais / legumes"}, {"ko": "과일", "rom": "gwail", "pt": "fruta"}, {"ko": "사과", "rom": "sagwa", "pt": "maçã"}, {"ko": "바나나", "rom": "banana", "pt": "banana"}, {"ko": "포도", "rom": "podo", "pt": "uva"}, {"ko": "딸기", "rom": "ttalgi", "pt": "morango"}, {"ko": "우유", "rom": "uyu", "pt": "leite"}, {"ko": "차", "rom": "cha", "pt": "chá"}, {"ko": "맥주", "rom": "maekju", "pt": "cerveja"}, {"ko": "소주", "rom": "soju", "pt": "soju"}, {"ko": "계란", "rom": "gyeran", "pt": "ovos"}, {"ko": "소금", "rom": "sogeum", "pt": "sal"}, {"ko": "설탕", "rom": "seoltang", "pt": "açúcar"}, {"ko": "간장", "rom": "ganjang", "pt": "molho de soja"}], "Tempo": [{"ko": "오늘", "rom": "oneul", "pt": "hoje"}, {"ko": "내일", "rom": "naeil", "pt": "amanhã"}, {"ko": "어제", "rom": "eoje", "pt": "ontem"}, {"ko": "아침", "rom": "achim", "pt": "manhã"}, {"ko": "점심", "rom": "jeomsim", "pt": "meio-dia / almoço"}, {"ko": "저녁", "rom": "jeonyeok", "pt": "noite / jantar"}, {"ko": "날씨", "rom": "nalssi", "pt": "clima"}, {"ko": "비", "rom": "bi", "pt": "chuva"}, {"ko": "눈", "rom": "nun", "pt": "neve"}, {"ko": "해", "rom": "hae", "pt": "sol"}, {"ko": "바람", "rom": "baram", "pt": "vento"}, {"ko": "구름", "rom": "gureum", "pt": "nuvem"}, {"ko": "지금", "rom": "jigeum", "pt": "agora"}, {"ko": "나중에", "rom": "najunge", "pt": "mais tarde"}, {"ko": "밤", "rom": "bam", "pt": "noite (madrugada)"}, {"ko": "주말", "rom": "jumal", "pt": "final de semana"}, {"ko": "평일", "rom": "pyeongil", "pt": "dias de semana"}, {"ko": "월요일", "rom": "woryoil", "pt": "segunda-feira"}, {"ko": "화요일", "rom": "hwayoil", "pt": "terça-feira"}, {"ko": "수요일", "rom": "suyoil", "pt": "quarta-feira"}, {"ko": "목요일", "rom": "mogyoil", "pt": "quinta-feira"}, {"ko": "금요일", "rom": "geumyoil", "pt": "sexta-feira"}, {"ko": "토요일", "rom": "toyoil", "pt": "sábado"}, {"ko": "일요일", "rom": "iryoil", "pt": "domingo"}, {"ko": "작년", "rom": "jaknyeon", "pt": "ano passado"}, {"ko": "올해", "rom": "olhae", "pt": "este ano"}, {"ko": "내년", "rom": "naenyeon", "pt": "ano que vem"}, {"ko": "지난달", "rom": "jinandal", "pt": "mês passado"}, {"ko": "이번 달", "rom": "ibeon dal", "pt": "este mês"}, {"ko": "다음 달", "rom": "daeum dal", "pt": "próximo mês"}, {"ko": "지난주", "rom": "jinanju", "pt": "semana passada"}, {"ko": "이번 주", "rom": "ibeon ju", "pt": "esta semana"}, {"ko": "다음 주", "rom": "daeum ju", "pt": "próxima semana"}, {"ko": "시간", "rom": "sigan", "pt": "hora / tempo (duração)"}, {"ko": "분", "rom": "bun", "pt": "minuto"}, {"ko": "초", "rom": "cho", "pt": "segundo"}], "Direções": [{"ko": "위", "rom": "wi", "pt": "em cima / acima"}, {"ko": "아래", "rom": "arae", "pt": "embaixo / abaixo"}, {"ko": "밑", "rom": "mit", "pt": "embaixo / abaixo"}, {"ko": "앞", "rom": "ap", "pt": "frente"}, {"ko": "뒤", "rom": "dwi", "pt": "atrás"}, {"ko": "안", "rom": "an", "pt": "dentro"}, {"ko": "밖", "rom": "bak", "pt": "fora"}, {"ko": "오른쪽", "rom": "oreunjok", "pt": "direita"}, {"ko": "왼쪽", "rom": "oenjok", "pt": "esquerda"}, {"ko": "옆", "rom": "yeop", "pt": "ao lado"}, {"ko": "사이", "rom": "sai", "pt": "entre"}, {"ko": "근처", "rom": "geuncheo", "pt": "proximidades / arredores"}, {"ko": "직진", "rom": "jikjin", "pt": "em linha reta / siga em frente"}, {"ko": "건너편", "rom": "geonneopyeon", "pt": "do outro lado (da rua)"}, {"ko": "코너", "rom": "koneo", "pt": "esquina"}, {"ko": "입구", "rom": "ipgu", "pt": "entrada"}, {"ko": "출구", "rom": "chulgu", "pt": "saída"}, {"ko": "동쪽", "rom": "dongjjok", "pt": "leste"}, {"ko": "서쪽", "rom": "seojjok", "pt": "oeste"}, {"ko": "남쪽", "rom": "namjjok", "pt": "sul"}, {"ko": "북쪽", "rom": "bukjjok", "pt": "norte"}, {"ko": "지도", "rom": "jido", "pt": "mapa"}, {"ko": "길", "rom": "gil", "pt": "caminho / estrada"}, {"ko": "신호등", "rom": "sinhodeung", "pt": "semáforo / farol"}, {"ko": "육교", "rom": "yukgyo", "pt": "passarela"}, {"ko": "횡단보도", "rom": "hoengdanbodo", "pt": "faixa de pedestres"}, {"ko": "멀리", "rom": "meolli", "pt": "longe"}, {"ko": "가까이", "rom": "gakkai", "pt": "perto"}, {"ko": "반대쪽", "rom": "bandaejjok", "pt": "lado oposto"}, {"ko": "중앙", "rom": "jungang", "pt": "centro / meio"}, {"ko": "방향", "rom": "banghyang", "pt": "direção / sentido"}, {"ko": "이쪽", "rom": "ijjjok", "pt": "por aqui / este lado"}, {"ko": "저쪽", "rom": "jeojjjok", "pt": "por ali / aquele lado"}, {"ko": "그쪽", "rom": "geujjjok", "pt": "por aí / esse lado"}, {"ko": "첫 번째", "rom": "cheot beonjjae", "pt": "primeiro"}, {"ko": "두 번째", "rom": "du beonjjae", "pt": "segundo"}, {"ko": "세 번째", "rom": "se beonjjae", "pt": "terceiro"}, {"ko": "사거리", "rom": "sageori", "pt": "entroncamento de quatro vias"}, {"ko": "삼거리", "rom": "samgeori", "pt": "bifurcação / esquina em T"}, {"ko": "골목", "rom": "golmok", "pt": "becos / rua estreita"}, {"ko": "주유소", "rom": "juyuso", "pt": "posto de gasolina"}]};
+
+    let selectedCategories = new Set();
+    let currentWords = [];
+    let savedPhrases = [];
+
+    function init() {
+      const tabsContainer = document.getElementById('categoryTabs');
+      const categories = Object.keys(wordDatabase);
+
+      categories.forEach((cat) => {
+        const tab = document.createElement('button');
+        tab.className = 'category-tab';
+        tab.innerHTML = `<span class="check"></span>${cat}`;
+        tab.onclick = () => toggleCategory(cat, tab);
+        tabsContainer.appendChild(tab);
+      });
+
+      updateStats();
+      updateSelectedInfo();
+    }
+
+    function toggleCategory(cat, tabEl) {
+      if (selectedCategories.has(cat)) {
+        selectedCategories.delete(cat);
+        tabEl.classList.remove('active');
+      } else {
+        selectedCategories.add(cat);
+        tabEl.classList.add('active');
+      }
+      updateSelectedInfo();
+    }
+
+    function updateSelectedInfo() {
+      const info = document.getElementById('selectedInfo');
+      const btn = document.getElementById('generateBtn');
+
+      if (selectedCategories.size === 0) {
+        info.textContent = '⚠️ Selecione pelo menos uma categoria acima.';
+        info.style.color = '#f5576c';
+        btn.disabled = true;
+      } else {
+        const cats = Array.from(selectedCategories).join(' + ');
+        info.textContent = `✅ Categorias ativas: ${cats}`;
+        info.style.color = '#667eea';
+        btn.disabled = false;
+      }
+    }
+
+    function generateWords() {
+      if (selectedCategories.size === 0) return;
+
+      let allWords = [];
+      selectedCategories.forEach(cat => {
+        wordDatabase[cat].forEach(w => {
+          allWords.push({ ...w, category: cat });
+        });
+      });
+
+      const shuffled = [...allWords].sort(() => Math.random() - 0.5);
+      currentWords = shuffled.slice(0, 2);
+
+      const box = document.getElementById('wordBox');
+      box.innerHTML = '';
+      box.style.display = 'flex';
+
+      currentWords.forEach(w => {
+        const chip = document.createElement('div');
+        chip.className = 'word-chip';
+        chip.innerHTML = `
+          <div>${w.ko}</div>
+          <div class="romanization">${w.rom}</div>
+          <div class="meaning">${w.pt}</div>
+          <div class="tag">${w.category}</div>
+        `;
+        box.appendChild(chip);
+      });
+
+      document.getElementById('emptyState').style.display = 'none';
+      document.getElementById('inputArea').style.display = 'block';
+      document.getElementById('phraseInput').focus();
+      document.getElementById('successMsg').classList.remove('show');
+    }
+
+    function savePhrase() {
+      const input = document.getElementById('phraseInput').value.trim();
+      if (!input) return;
+
+      const phrase = {
+        ko: input,
+        words: currentWords.map(w => `${w.ko} (${w.category})`).join(' + '),
+        categories: Array.from(selectedCategories).join(', '),
+        time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+      };
+
+      savedPhrases.unshift(phrase);
+      renderPhrases();
+      updateStats();
+
+      document.getElementById('phraseInput').value = '';
+      const msg = document.getElementById('successMsg');
+      msg.classList.add('show');
+      setTimeout(() => msg.classList.remove('show'), 2000);
+    }
+
+    function renderPhrases() {
+      const section = document.getElementById('savedPhrasesSection');
+      const list = document.getElementById('phrasesList');
+
+      if (savedPhrases.length === 0) {
+        section.style.display = 'none';
+        return;
+      }
+
+      section.style.display = 'block';
+      list.innerHTML = savedPhrases.map(p => `
+        <div class="phrase-item">
+          <div class="phrase-ko">${p.ko}</div>
+          <div class="phrase-words">📝 Palavras: ${p.words} · 📂 ${p.categories} · 🕐 ${p.time}</div>
+        </div>
+      `).join('');
+    }
+
+    function updateStats() {
+      let total = 0;
+      Object.values(wordDatabase).forEach(arr => total += arr.length);
+      document.getElementById('totalWords').textContent = total;
+      document.getElementById('totalPhrases').textContent = savedPhrases.length;
+    }
+
+    init();
+  </script>
+</body>
+</html>
